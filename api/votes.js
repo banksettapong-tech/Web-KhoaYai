@@ -11,7 +11,9 @@ async function query(path, options = {}) {
   const { url, key } = config();
   const response = await fetch(`${url}/rest/v1/${path}`, { ...options, headers: { apikey: key, ...(key.startsWith('sb_secret_') ? {} : { Authorization: `Bearer ${key}` }), 'Content-Type': 'application/json', ...(options.headers || {}) } });
   if (!response.ok) throw new Error(await response.text());
-  return response.status === 204 ? null : response.json();
+  if (response.status === 204) return null;
+  const body = await response.text();
+  return body ? JSON.parse(body) : null;
 }
 async function getVotes(userId) {
   const rows = await query(`${TABLE}?select=property_id,name,user_id,created_at&order=created_at.asc`);
