@@ -18,7 +18,9 @@ async function db(path, options = {}) {
     headers: { apikey: key, ...(key.startsWith('sb_secret_') ? {} : { Authorization: `Bearer ${key}` }), 'Content-Type': 'application/json', ...(options.headers || {}) },
   });
   if (!response.ok) throw new Error(await response.text());
-  return response.status === 204 ? null : response.json();
+  if (response.status === 204) return null;
+  const body = await response.text();
+  return body ? JSON.parse(body) : null;
 }
 
 function validUsername(value) { return typeof value === 'string' && /^[A-Za-z0-9]{3,24}$/.test(value.trim()); }
